@@ -4,8 +4,6 @@ Notes below are reproduced verbatim from each release's signed `PulseShift-ota.j
 
 ## 2.6.6
 
-## 2.6.6
-
 - **CAN capture durability**: A power loss during a flash flush no longer marks the whole capture damaged. Torn captures are preserved with their aligned record prefix, stay exportable over BLE and serial `DUMP`, and boot as a preserved prior session instead of forcing a `CLEAR YES` erasure.
 - **BLE capture export**: `GET_CAPTURE_PAGE` no longer refuses captures whose last flush was interrupted; the aligned prefix is exported and per-record CRC checks still guard every exported record.
 - **Challenge binding (security)**: OTA/auth challenges are now bound to the requesting BLE connection. A proof from a different link is rejected without consuming the challenge or counting an auth failure, and malformed proofs are rejected with `INVALID_PARAM` without consuming anything, so an in-range client can no longer burn the owner's pending challenge.
