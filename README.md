@@ -1,8 +1,12 @@
+<p align="center">
+  <img src="assets/pulseshift_logo_round.png" alt="PulseShift Logo" width="140" height="140">
+</p>
+
 # PulseShift Firmware Updates
 
 **Official public distribution of compiled, signed firmware updates for the PulseShift smart shift-light controller.**
 
-Updates are delivered to the controller over Bluetooth LE by the PulseShift Android companion app. This repository is the update source the app checks for new stable firmware releases.
+Updates are delivered to the controller over Bluetooth LE by the PulseShift Android companion app. This repository is the update source the app checks for new stable firmware releases, and the home of the official [hardware setup guide](HARDWARE-SETUP.md).
 
 > PulseShift is a proprietary product, Copyright (c) 2026 Aritra Saha. All rights reserved.
 > This repository publishes **compiled release binaries and their signed metadata only**.
@@ -29,6 +33,8 @@ Updates are delivered to the controller over Bluetooth LE by the PulseShift Andr
 PulseShift-OTA/
 ├── README.md
 ├── CHANGELOG.md
+├── HARDWARE-SETUP.md                 Official installation guide with circuit diagrams
+├── assets/                           Logo and wiring/circuit diagrams used by the guides
 ├── releases/
 │   └── v<version>/
 │       ├── PulseShift.signed.bin      Compiled application firmware with its signature trailer
@@ -73,6 +79,24 @@ rejected, never installed.
 
 No manual download is needed for a normal update. Manual verification of a downloaded file
 is described below and is always optional.
+
+## Hardware setup
+
+The PulseShift controller is a DOIT ESP32 DevKit V1 with an SN65HVD230 CAN transceiver
+(wired permanently listen-only), a 6-LED WS2812B shift-light strip and a regulated 5V
+automotive power supply.
+
+![PulseShift complete wiring](assets/pulseshift-wiring.svg)
+
+Three safety rules matter most when assembling or servicing the hardware:
+
+1. GPIO17 must remain physically disconnected from the transceiver (air gap).
+2. The transceiver CTX pin must be clamped directly to the 3.3V rail (no resistor).
+3. Motorcycle 12V must never feed the ESP32 or the LEDs directly; power comes from a fused,
+   automotive-rated 5V buck converter.
+
+The full guide, with every circuit diagram, the pin mapping table, termination checks,
+power conditioning and a pre-power-on checklist, is in [HARDWARE-SETUP.md](HARDWARE-SETUP.md).
 
 ## Update prerequisites and safety behavior
 

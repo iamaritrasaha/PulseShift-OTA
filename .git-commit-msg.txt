@@ -1,0 +1,6 @@
+Add hardware setup guide, circuit diagrams and the product icon
+
+Public installation guide for the ESP32 DevKit V1, the listen-only
+SN65HVD230 CAN circuit, the WS2812B shift-light strip and the
+automotive 5V power architecture, with the official wiring diagrams
+and the PulseShift logo used across the guides.
