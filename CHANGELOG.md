@@ -2,6 +2,12 @@
 
 Notes below are reproduced verbatim from each release's signed `PulseShift-ota.json` manifest (the same text the Android app displays before installing an update).
 
+## 2.6.7
+
+- **Automated distribution**: Firmware releases are now built, tested, signed and published automatically to the public PulseShift-OTA repository from the development repository. This commissioning release carries no firmware behavior changes: the application is functionally identical to v2.6.6.
+- **Initial flashing package**: New customers can install PulseShift from scratch with `PulseShift-Initial-Flash.zip`, which contains the bootloader, partition table, initial OTA data and the PSOT-signed application at their exact flash offsets, plus one-command Windows and macOS/Linux flash scripts. No development tools or source code are required.
+- **Verification unchanged**: Images keep the existing PSOT ECDSA P-256 authentication and the existing SHA-256 and CRC-32 checks. OTA updates through the Android app behave exactly as before.
+
 ## 2.6.6
 
 - **CAN capture durability**: A power loss during a flash flush no longer marks the whole capture damaged. Torn captures are preserved with their aligned record prefix, stay exportable over BLE and serial `DUMP`, and boot as a preserved prior session instead of forcing a `CLEAR YES` erasure.
