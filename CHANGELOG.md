@@ -2,6 +2,14 @@
 
 Notes below are reproduced verbatim from each release's signed `PulseShift-ota.json` manifest (the same text the Android app displays before installing an update).
 
+## 2.7.0
+
+- **Standardized physical LED configurations**: The firmware accepts exactly 13 even-numbered strip configurations (6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30 LEDs). Odd counts, below-6 and above-30 values are rejected by `SET_LED_COUNT`, lighting-setup saves, full-configuration saves and `validateConfig`, including staged transactions, so a saved configuration cannot bypass validation.
+- **Deterministic zone distribution**: The six logical RGB zones stay fixed; physical pixel `i` uses zone `floor(i × 6 / N)` for an N-LED strip. RPM progression stays proportional (first LED at the minimum threshold, last LED at the maximum for every supported count).
+- **Backward compatibility**: Configuration blobs from older firmware with unsupported counts are normalized on load (≤6 → 6, ≥30 → 30, odd rounds down) instead of being discarded; colors, thresholds, animations and the rest of the record are preserved. Live BLE writes remain strict and are never normalized.
+- **Protocol discovery**: Snapshot TLV 0x1F now reports the supported range (6..30) and a new optional TLV 0x23 lists the exact 13 supported counts. Older clients skip the new tag; the 0x1F shape is unchanged.
+- **Version**: `PULSESHIFT_FW_VERSION` is now 2.7.0.
+
 ## 2.6.7
 
 - **Automated distribution**: Firmware releases are now built, tested, signed and published automatically to the public PulseShift-OTA repository from the development repository. This commissioning release carries no firmware behavior changes: the application is functionally identical to v2.6.6.

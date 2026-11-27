@@ -18,7 +18,7 @@ Updates are delivered to the controller over Bluetooth LE by the PulseShift Andr
 
 | | |
 | --- | --- |
-| Latest stable release | [v2.6.7](https://github.com/iamaritrasaha/PulseShift-OTA/releases/latest) |
+| Latest stable release | [v2.7.0](https://github.com/iamaritrasaha/PulseShift-OTA/releases/latest) |
 | Release channel | Stable |
 | Controller | ESP32 DevKit V1 (DOIT), 4 MiB flash |
 | OTA layout | `esp32-devkit-v1-4m-dual-1280k`, dual 1,280 KiB application slots |
