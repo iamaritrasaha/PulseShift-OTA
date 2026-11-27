@@ -1,0 +1,45 @@
+# PulseShift Firmware Changelog
+
+Notes below are reproduced verbatim from each release's signed `PulseShift-ota.json` manifest (the same text the Android app displays before installing an update).
+
+## 2.6.6
+
+## 2.6.6
+
+- **CAN capture durability**: A power loss during a flash flush no longer marks the whole capture damaged. Torn captures are preserved with their aligned record prefix, stay exportable over BLE and serial `DUMP`, and boot as a preserved prior session instead of forcing a `CLEAR YES` erasure.
+- **BLE capture export**: `GET_CAPTURE_PAGE` no longer refuses captures whose last flush was interrupted; the aligned prefix is exported and per-record CRC checks still guard every exported record.
+- **Challenge binding (security)**: OTA/auth challenges are now bound to the requesting BLE connection. A proof from a different link is rejected without consuming the challenge or counting an auth failure, and malformed proofs are rejected with `INVALID_PARAM` without consuming anything, so an in-range client can no longer burn the owner's pending challenge.
+- **Session handling**: Only the authorized connection can refresh its own session activity; a foreign connection can no longer extend another client's session.
+- **Calibration integrity**: Calibration sessions are bound to the decoder geometry (CAN ID, extended flag, byte index, width, endianness); a decoder change mid-session aborts the session instead of committing mismatched points. The capture window is 2 s, commit rejects stale samples, and the computed-slope bound matches config validation.
+- **Config decode safety**: The V5 lighting-setup decode no longer reads past the record (V5 records carry a 207-byte lighting setup, V6 213).
+- **Live-path validation**: `SET_SHIFT_WARNING` rejects a warning threshold below the takeover RPM and `SET_CANDIDATE_SOURCE` rejects a byte window past the end of an 8-byte frame on the live path; staged paths remain validated at commit.
+- **Diagnostics logger**: A short serial write no longer loses the retained tail or overflows the buffer on retry.
+- **OTA**: A failed `endOta` now releases the handle through `esp_ota_abort` instead of leaking the OTA operations slot.
+- **Storage recovery**: New `INIT STORAGE YES` console command reformats a corrupted LittleFS partition that fails to mount (erases the CAN capture and diagnostic logs); it is refused while the filesystem is mounted or during an OTA transfer, and `INIT STORAGE` on an unreadable filesystem now explains the options instead of dead-ending.
+- Host tests extended: torn-capture lifecycle and export, challenge connection binding and proof-shape handling, and storage reformat recovery.
+
+### Reliability audit fixes (shipped unreleased since 2.6.5)
+
+- **Security (HIGH)**: v1 control page fetches (`GET_LOG_PAGE` `0x10`, `GET_CAPTURE_PAGE` `0x12`) now require an authenticated owner session bound to the requesting connection -- previously any BLE client in range could stream the raw CAN capture and diagnostic log. Cancel opcodes stay open; unauthenticated requests get an error chunk and a diagnostic event. Documented in `docs/BLE-PROTOCOL.md` §3.4.
+- **Fixed**: BLE capture page export never started -- `bleExportBegin()` had no caller, so `GET_CAPTURE_PAGE` always answered with an empty end-of-capture page. The page request now activates the recorder's export cursor; the read handle is also held per page instead of per record.
+- `SHIFT_LIGHTS_ENABLED` (RPM packet bit 3) now reports what the LED engine is actually rendering from live CAN data (verified bar, provisional preview or the warning overlay) instead of mirroring the calibration flag: the phone can no longer report shift lighting disabled while the preview drives the strip, nor enabled while a decorative effect renders.
+- Serial `DUMP ALL` streams in bounded chunks from the main loop instead of blocking for minutes: a full-flash export can no longer trip the 5 s task watchdog and panic-reboot mid-export. `DUMP CANCEL` aborts mid-stream; long flash verify/truncate loops feed the watchdog.
+- Bounded bus-off auto-recovery (1→16 s exponential backoff, 5 attempts): a transient bus-off no longer leaves the shift light dead until a manual power cycle. Listen-only re-entry is safe; the physical TX air-gap is untouched.
+- Hardening: config/control command queues are flushed on disconnect (connection-handle reuse can no longer execute a departed client's commands), declared command payload lengths over 14 bytes are rejected with `INVALID_PARAM`, `staleTransitions` counts real signal dropouts, decoder changes no longer extend the freshness window without a new frame, and the queue-overflow comment now matches the drop-newest policy.
+- Host tests extended: auth-gated page fetches, disconnect queue flush, payload-length rejection, RPM status-flag rendering semantics and the bus-off recovery schedule.
+
+### Preview diagnostics and config synchronization fixes (shipped unreleased since 2.6.5)
+
+- Fixed the provisional RPM preview's missing-CAN safeguard hiding the boot sweep and physical BOOT owner enrollment pulse. Only non-RPM indicators bypass the unverified candidate gate; live RPM bars still blank when stale/invalid.
+- The Serial `RPM MULTIPLIER` command now updates the authoritative NVS-backed active config and synchronizes the same decoder used by BLE and LEDs. Use `CONFIG SAVE` to persist; the firmware reports save failure rather than falsely claiming success.
+- `CONFIG RESET` now reports when NVS persistence fails, instead of claiming successful saving.
+- Host regression tests cover preview boot, owner enrollment indicator, stale-data blanking and CAN fault priority.
+- Explicit RPM bench testing also works offline when the selected lighting effect is the verified RPM bar; once the temporary test ends, an unavailable or unverified live signal returns the bar to blank. Hardware faults still take precedence.
+- Added authenticated BLE v2 opcodes `SET_CAPTURE_STAGE` (`0x54`) and `SET_LED_TEST_RPM` (`0x55`, 10s timer) to support the planned Android terminal; existing clients remain compatible and capability flags advertise the additions. App-side implementation is still pending in its separate local project.
+
+### Standalone provisional RPM preview (shipped unreleased since 2.6.5)
+
+- Fresh configurations select effect 5, a live unverified RPM preview using the existing CAN 0x301 byte 0 and provisional multiplier 40.0. Estimated RPM now drives the full six-stage bar and configured warning without a phone or PC after flashing.
+- Independent calibration is **not** asserted or bypassed. Verified effect 4 retains its bound-fingerprint requirements. Preview has no stationary-only/RPM software lock and is not a validated riding shift cue.
+- Missing, stale or invalid candidate data blanks the preview and clears hysteresis latches; a CAN fault retains precedence. CAN remains physically and logically receive-only.
+- Previously saved NVS effect choice is preserved during upgrade. Reset defaults or select effect 5 explicitly to activate on existing hardware. Bench and vehicle verification pending.

@@ -1,0 +1,3 @@
+8b96bedb184c52bc9e0c4b6a8a5a04ccf4522070a03180b785c046610dbb0b64  PulseShift.signed.bin
+38eab717370d24607b43fa22be1ff61f6af219ab84ff2ba9820823b40bb07f84  PulseShift-ota.json
+f2db2714334effa5a03edf1308e93ec0ec96de62cdddfc1c8cdc0542481f1b03  PulseShift-ota.json.sig
