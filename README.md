@@ -37,10 +37,11 @@ PulseShift-OTA/
 ├── assets/                           Logo and wiring/circuit diagrams used by the guides
 ├── releases/
 │   └── v<version>/
-│       ├── PulseShift.signed.bin      Compiled application firmware with its signature trailer
-│       ├── PulseShift-ota.json        Signed release metadata: version, layout, size, SHA-256, notes
-│       ├── PulseShift-ota.json.sig    Detached signature over the manifest
-│       └── SHA256SUMS.txt             SHA-256 checksums of the three files above
+│       ├── PulseShift.signed.bin             Compiled application firmware with its signature trailer
+│       ├── PulseShift-ota.json               Signed release metadata: version, layout, size, SHA-256, notes
+│       ├── PulseShift-ota.json.sig           Detached signature over the manifest
+│       ├── PulseShift-Initial-Flash.zip      First-time USB installation package (see below)
+│       └── SHA256SUMS.txt                    SHA-256 checksums of the files above
 └── tools/
     └── verify_release.py              Optional offline verification script (public material)
 ```
@@ -65,6 +66,47 @@ the app.
 
 Every stage must pass before anything is installed. A release that fails any check is
 rejected, never installed.
+
+## First-time installation (new controller)
+
+A brand-new controller ships blank and cannot receive OTA updates yet; its first firmware is
+installed over USB. Every stable release carries `PulseShift-Initial-Flash.zip`, which contains
+everything required. No source code, no development tools and no account are needed.
+
+Download it directly from the latest stable release:
+
+```
+https://github.com/iamaritrasaha/PulseShift-OTA/releases/latest/download/PulseShift-Initial-Flash.zip
+```
+
+The package installs four images at exact flash offsets:
+
+| File | Offset | Role |
+| --- | --- | --- |
+| `bootloader.bin` | 0x1000 | ESP32 second-stage bootloader |
+| `partitions.bin` | 0x8000 | Partition table (dual OTA layout) |
+| `boot_app0.bin` | 0xe000 | Initial OTA data selecting the application slot |
+| `firmware.signed.bin` | 0x10000 | The PSOT-signed PulseShift application, the same authenticated image the Android app installs on later updates |
+
+Prerequisites: a computer with Python 3 ([python.org](https://www.python.org)), a USB data cable
+and the controller connected by USB.
+
+1. Install the flashing utility once: `pip install esptool`
+2. Unzip the package and open the extracted folder.
+3. Run the one-command script for your system:
+   - Windows: `flash-windows.cmd COM5`, using your board's port from Device Manager
+     (double-clicking `flash-windows.cmd` also works when a single board is connected)
+   - macOS/Linux: `./flash.sh /dev/ttyUSB0` (or `/dev/ttyACM0`)
+4. Wait while the tool writes and verifies all four images. The controller reboots by itself
+   when done. If the tool stalls at Connecting..., hold the BOOT button on the board while it
+   connects, then release.
+5. Open the PulseShift Android app, connect over Bluetooth and check **Settings** to confirm
+   the reported firmware version.
+
+`flash-manifest.json` inside the package lists the SHA-256 of every image, and the ZIP itself is
+covered by the release's `SHA256SUMS.txt`. The scripts write only the four images above: stored
+captures and owner credentials on an already-configured controller are preserved. From the first
+installation on, every future update arrives through the app as described in the next section.
 
 ## Updating your controller
 

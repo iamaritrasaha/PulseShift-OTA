@@ -191,3 +191,9 @@ of showing wrong indications.
 
 Once assembled, firmware updates are delivered over Bluetooth LE by the PulseShift Android
 app. See the [README](README.md) for the update flow, prerequisites and verification steps.
+
+A controller that has never been flashed needs the one-time USB installation first: download
+`PulseShift-Initial-Flash.zip` from the latest stable release and run the included one-command
+flash script (esptool). The exact steps, flash offsets and prerequisites are in the
+[First-time installation](README.md#first-time-installation-new-controller) section of the
+[README](README.md). After that first installation, all updates arrive through the app.
