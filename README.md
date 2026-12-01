@@ -1,234 +1,432 @@
 <p align="center">
-  <img src="assets/pulseshift_logo_round.png" alt="PulseShift Logo" width="140" height="140">
+  <img src="assets/pulseshift_logo_round.png" alt="PulseShift logo" width="140" height="140">
 </p>
 
-# PulseShift Firmware Updates
+# PulseShift OTA
 
-**Official public distribution of compiled, signed firmware updates for the PulseShift smart shift-light controller.**
+Official firmware releases for the **PulseShift smart shift-light controller**.
 
-Updates are delivered to the controller over Bluetooth LE by the PulseShift Android companion app. This repository is the update source the app checks for new stable firmware releases, and the home of the official [hardware setup guide](HARDWARE-SETUP.md).
+PulseShift uses an ESP32 controller and Bluetooth LE. The PulseShift Android app checks this
+repository for updates, verifies them, and sends them to the controller.
 
-> PulseShift is a proprietary product, Copyright (c) 2026 Aritra Saha. All rights reserved.
-> This repository publishes **compiled release binaries and their signed metadata only**.
-> It is not an open-source firmware repository: no source code, no build files, no development
-> materials, and no signing keys are published here. Redistribution or reuse of the firmware
-> is not permitted without prior written permission, except as permitted by law.
+> PulseShift is proprietary software. Copyright (c) 2026 Aritra Saha. All rights reserved.
+> This repository contains compiled firmware, signed release data, wiring diagrams, and
+> documentation only. It does not contain source code, build files, signing keys, or other
+> development materials. Firmware may not be copied, modified, redistributed, or reused
+> without prior written permission, except as permitted by law.
 
-## At a glance
+## Where to start
 
-| | |
+- [Install a brand-new controller](#first-time-installation)
+- [Update an existing controller](#update-from-the-app)
+- [Understand the hardware](#hardware-setup)
+- [Verify downloaded files](#verify-a-downloaded-release)
+- [Contribute as a developer or maintainer](#developer-and-maintainer-guide)
+
+## System overview
+
+```mermaid
+flowchart LR
+    REPO[PulseShift-OTA repository<br/>signed releases]
+    APP[PulseShift Android app]
+    ESP[ESP32 controller]
+    CAN[Motorcycle CAN bus]
+    LED[6 or supported WS2812B LEDs]
+
+    REPO -->|1. Download manifest and firmware| APP
+    APP -->|2. Verify, then transfer over BLE| ESP
+    CAN -->|3. Receive CAN traffic| ESP
+    ESP -->|4. Drive RPM data| LED
+```
+
+The firmware package is downloaded by the phone, checked, transferred to the controller,
+checked again, and only then activated.
+
+```mermaid
+sequenceDiagram
+    participant Repo as OTA repository
+    participant App as Android app
+    participant ESP as ESP32 controller
+
+    Repo-->>App: Release manifest and signatures
+    App->>App: Check version, layout, size and SHA-256
+    App->>App: Verify ECDSA P-256 signatures
+    Repo-->>App: Signed firmware package
+    App->>ESP: Transfer package over Bluetooth LE
+    ESP->>ESP: Verify package and PSOT trailer
+    ESP->>ESP: Write inactive OTA application slot
+    ESP->>ESP: Start new firmware
+    alt Startup succeeds
+        ESP-->>App: Update complete
+    else Startup fails
+        ESP-->>ESP: Restore the previous firmware slot
+    end
+```
+
+## Quick start
+
+Choose the situation that matches your controller:
+
+| Your controller | What to do |
 | --- | --- |
-| Latest stable release | [v2.7.0](https://github.com/iamaritrasaha/PulseShift-OTA/releases/latest) |
-| Release channel | Stable |
-| Controller | ESP32 DevKit V1 (DOIT), 4 MiB flash |
-| OTA layout | `esp32-devkit-v1-4m-dual-1280k`, dual 1,280 KiB application slots |
-| Metadata schema | `PulseShift-ota.json` schema 1, signed with ECDSA P-256 |
-| Package authentication | PSOT signature trailer: ECDSA P-256 over SHA-256, plus CRC-32 |
-| Delivery | Bluetooth LE, driven by the PulseShift Android app |
-| Update type | Application-only package, up to 1,280 KiB per slot |
+| Brand-new or blank ESP32 | [Install the firmware over USB](#first-time-installation) |
+| Already running PulseShift 2.6.2 or newer | [Update through the Android app](#update-from-the-app) |
+| Older than 2.6.2 | [Use the signed recovery package](#recover-an-older-controller) |
 
-## What this repository contains
+**Latest stable release:** [PulseShift v2.6.7](https://github.com/iamaritrasaha/PulseShift-OTA/releases/latest)
 
-```
-PulseShift-OTA/
-├── README.md
-├── CHANGELOG.md
-├── HARDWARE-SETUP.md                 Official installation guide with circuit diagrams
-├── assets/                           Logo and wiring/circuit diagrams used by the guides
-├── releases/
-│   └── v<version>/
-│       ├── PulseShift.signed.bin             Compiled application firmware with its signature trailer
-│       ├── PulseShift-ota.json               Signed release metadata: version, layout, size, SHA-256, notes
-│       ├── PulseShift-ota.json.sig           Detached signature over the manifest
-│       ├── PulseShift-Initial-Flash.zip      First-time USB installation package (see below)
-│       └── SHA256SUMS.txt                    SHA-256 checksums of the files above
-└── tools/
-    └── verify_release.py              Optional offline verification script (public material)
-```
+## Project team
 
-The **Releases** tab is the authoritative update channel. The Android app reads stable
-`vX.Y.Z` releases and their assets. The copies under `releases/` are the same byte-for-byte
-files, kept for direct download and auditing. Draft releases and pre-releases are ignored by
-the app.
+PulseShift is developed by:
 
-## How an update reaches your controller
+- **Aritra Saha** - software and overall project development
+- **Pritam Debnath** - co-developer and hardware engineering lead
+  ([Instagram: debnath_og](https://instagram.com/debnath_og))
 
-1. The PulseShift Android app checks the latest stable release in this repository.
-2. The app downloads `PulseShift-ota.json` and `PulseShift-ota.json.sig` and verifies the
-   manifest signature against the PulseShift OTA trust anchor that is built into the app.
-3. The app validates the manifest: firmware version, hardware layout, chip, slot size,
-   package size and SHA-256 digest.
-4. The app downloads `PulseShift.signed.bin`, checks its size and SHA-256 against the signed
-   manifest, and verifies the package signature against the same trust anchor.
-5. The verified package is transferred to the controller over Bluetooth LE. The controller
-   independently re-verifies integrity and authenticity, installs the update into the inactive
-   slot, and activates it only after a successful post-boot self-test.
+## First-time installation
 
-Every stage must pass before anything is installed. A release that fails any check is
-rejected, never installed.
+Use this only for a blank controller or a controller that has never been set up.
 
-## First-time installation (new controller)
+### What you need
 
-A brand-new controller ships blank and cannot receive OTA updates yet; its first firmware is
-installed over USB. Every stable release carries `PulseShift-Initial-Flash.zip`, which contains
-everything required. No source code, no development tools and no account are needed.
+- A PC or Mac
+- Python 3
+- A USB data cable
+- The ESP32 controller
 
-Download it directly from the latest stable release:
+### Steps
 
-```
-https://github.com/iamaritrasaha/PulseShift-OTA/releases/latest/download/PulseShift-Initial-Flash.zip
-```
+1. Download
+   [PulseShift-Initial-Flash.zip](https://github.com/iamaritrasaha/PulseShift-OTA/releases/latest/download/PulseShift-Initial-Flash.zip).
 
-The package installs four images at exact flash offsets:
+2. Install the flashing tool:
 
-| File | Offset | Role |
-| --- | --- | --- |
-| `bootloader.bin` | 0x1000 | ESP32 second-stage bootloader |
-| `partitions.bin` | 0x8000 | Partition table (dual OTA layout) |
-| `boot_app0.bin` | 0xe000 | Initial OTA data selecting the application slot |
-| `firmware.signed.bin` | 0x10000 | The PSOT-signed PulseShift application, the same authenticated image the Android app installs on later updates |
+   ```sh
+   pip install esptool
+   ```
 
-Prerequisites: a computer with Python 3 ([python.org](https://www.python.org)), a USB data cable
-and the controller connected by USB.
+3. Extract the downloaded ZIP file.
 
-1. Install the flashing utility once: `pip install esptool`
-2. Unzip the package and open the extracted folder.
-3. Run the one-command script for your system:
-   - Windows: `flash-windows.cmd COM5`, using your board's port from Device Manager
-     (double-clicking `flash-windows.cmd` also works when a single board is connected)
-   - macOS/Linux: `./flash.sh /dev/ttyUSB0` (or `/dev/ttyACM0`)
-4. Wait while the tool writes and verifies all four images. The controller reboots by itself
-   when done. If the tool stalls at Connecting..., hold the BOOT button on the board while it
-   connects, then release.
-5. Open the PulseShift Android app, connect over Bluetooth and check **Settings** to confirm
-   the reported firmware version.
+4. Open a terminal or Command Prompt in the extracted folder.
 
-`flash-manifest.json` inside the package lists the SHA-256 of every image, and the ZIP itself is
-covered by the release's `SHA256SUMS.txt`. The scripts write only the four images above: stored
-captures and owner credentials on an already-configured controller are preserved. From the first
-installation on, every future update arrives through the app as described in the next section.
+5. Find the board's USB port:
+   - **Windows:** open Device Manager and look for a COM port, for example `COM5`
+   - **macOS/Linux:** use a port such as `/dev/cu.usbserial-*`, `/dev/ttyUSB0`,
+     or `/dev/ttyACM0`
 
-## Updating your controller
+6. Run the matching command:
 
-1. Install or update the PulseShift Android app from Google Play.
-2. Power the controller from a stable external supply. Park the motorcycle with the engine
-   off and the ignition on.
-3. Open the app, connect to the controller and open **Settings**, then **Firmware update**.
-4. The app shows the latest available release with its version and release notes. Review the
-   notes, then start the update.
-5. Keep the phone near the controller and keep power stable until the update completes and
-   the controller reboots. The app reports progress throughout the transfer.
+   **Windows**
 
-No manual download is needed for a normal update. Manual verification of a downloaded file
-is described below and is always optional.
+   ```bat
+   flash-windows.cmd COM5
+   ```
+
+   You can also double-click `flash-windows.cmd` when one board is connected.
+
+   **macOS or Linux**
+
+   ```sh
+   ./flash.sh /dev/ttyUSB0
+   ```
+
+7. Wait for all four files to be written and for the ESP32 to reboot.
+
+If the tool gets stuck at `Connecting...`, hold the ESP32 **BOOT** button, wait for the
+connection to begin, and then release the button.
+
+After the board restarts, open the PulseShift Android app and connect by Bluetooth.
+Check **Settings** to confirm the firmware version.
+
+### What the installer writes
+
+| File | Flash position | Purpose |
+| --- | ---: | --- |
+| `bootloader.bin` | `0x1000` | ESP32 bootloader |
+| `partitions.bin` | `0x8000` | Dual-OTA partition table |
+| `boot_app0.bin` | `0xe000` | Selects the initial application slot |
+| `firmware.signed.bin` | `0x10000` | Signed PulseShift firmware |
+
+The ZIP's `flash-manifest.json` contains checksums for these files. The installer writes
+only the four files listed above and does not erase owner credentials or stored captures.
+
+## Update from the app
+
+Use this method for a controller already running PulseShift 2.6.2 or newer.
+
+1. Park the motorcycle with the engine off and the ignition on.
+2. Use a stable 5V power supply for the controller.
+3. Install or update the PulseShift Android app.
+4. Open the app and connect to the controller.
+5. Open **Settings**, then **Firmware update**.
+6. Review the available version and release notes.
+7. Start the update.
+8. Keep the phone close to the controller and keep power connected until it finishes and
+   the controller restarts.
+
+No manual file download is normally required.
+
+## Recover an older controller
+
+Controllers running firmware older than 2.6.2 cannot receive every future online update
+directly. Use the
+[latest signed recovery package](https://github.com/iamaritrasaha/PulseShift-OTA/releases/latest)
+for a one-time USB recovery.
+
+Download `PulseShift-Initial-Flash.zip`, follow the
+[first-time installation steps](#first-time-installation), and then use the Android app for
+future updates.
 
 ## Hardware setup
 
-The PulseShift controller is a DOIT ESP32 DevKit V1 with an SN65HVD230 CAN transceiver
-(wired permanently listen-only), a 6-LED WS2812B shift-light strip and a regulated 5V
-automotive power supply.
+The supported setup is:
+
+- ESP32 DevKit V1 (DOIT), 4 MiB flash
+- SN65HVD230 CAN transceiver
+- Six WS2812B LEDs
+- Automotive-rated 5V buck converter
 
 ![PulseShift complete wiring](assets/pulseshift-wiring.svg)
 
-Three safety rules matter most when assembling or servicing the hardware:
+Before connecting power, follow the complete
+[PulseShift Hardware Setup Guide](HARDWARE-SETUP.md).
 
-1. GPIO17 must remain physically disconnected from the transceiver (air gap).
-2. The transceiver CTX pin must be clamped directly to the 3.3V rail (no resistor).
-3. Motorcycle 12V must never feed the ESP32 or the LEDs directly; power comes from a fused,
-   automotive-rated 5V buck converter.
+### Important safety rules
 
-The full guide, with every circuit diagram, the pin mapping table, termination checks,
-power conditioning and a pre-power-on checklist, is in [HARDWARE-SETUP.md](HARDWARE-SETUP.md).
+1. Keep GPIO17 physically disconnected from the CAN transceiver.
+2. Connect the transceiver CTX pin directly to 3V3. Do not add a resistor.
+3. Never connect motorcycle 12V directly to the ESP32 or LEDs.
+4. Use a fused, automotive-rated 5V buck converter.
+5. Do not add a third 120-ohm CAN terminator.
 
-## Update prerequisites and safety behavior
+## How updates are protected
 
-| Condition | Requirement |
+Each update is checked multiple times before it is installed:
+
+1. The Android app downloads the release manifest.
+2. It verifies the manifest's signature.
+3. It checks the firmware version, layout, size, and SHA-256 checksum.
+4. It downloads and verifies the signed firmware package.
+5. The controller verifies the package again.
+6. The controller starts the new firmware and automatically rolls back if it fails.
+
+An interrupted update is discarded. The controller continues using the previously working
+firmware.
+
+## Supported controller
+
+| Setting | Supported value |
 | --- | --- |
-| Controller firmware for online updates | 2.6.2 or newer. Older controllers are upgraded once through the manual signed-file recovery path. |
-| Vehicle state | Parked, engine off, ignition on |
-| CAN bus | Healthy, passive frames present, no active capture recording |
-| Power | Stable bench supply or regulated wired controller power |
-| Update scope | Application partitions only. ROM boot, bootloader, NVS, LittleFS and CAN transmit isolation are preserved. |
+| Chip | ESP32 |
+| Board | ESP32 DevKit V1 (DOIT) |
+| Flash size | 4 MiB |
+| Partition layout | `esp32-devkit-v1-4m-dual-1280k` |
+| Application slots | Two slots of 1,280 KiB each |
+| Delivery | Bluetooth LE through the Android app |
 
-If new firmware fails its post-boot self-test, the bootloader rolls back to the previous
-application slot automatically. An interrupted transfer is discarded; the previously
-installed firmware keeps running.
+The app refuses a firmware release when the controller does not match the release's required
+hardware layout.
 
-## Hardware compatibility
+## Verify a downloaded release
 
-Every signed manifest declares the hardware it supports, and the app refuses a release that
-does not match the verified layout:
+### Check file integrity
 
-| Field | Value |
-| --- | --- |
-| `chip` | esp32 |
-| `layout` | esp32-devkit-v1-4m-dual-1280k |
-| Flash | 4 MiB |
-| Application slots | Two, 1,280 KiB each (dual OTA) |
-
-## Verify a download yourself
-
-Checksums (integrity):
+Run this in the release folder:
 
 ```sh
 sha256sum --check SHA256SUMS.txt
 ```
 
-Full verification (authenticity, optional, needs Python 3 with the `cryptography` package):
+On Windows, PowerShell can calculate and compare each checksum with this script:
+
+```powershell
+Get-FileHash .\PulseShift.signed.bin -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt
+```
+
+### Check signatures and authenticity
+
+Python 3 and the `cryptography` package are required:
 
 ```sh
+pip install cryptography
 python tools/verify_release.py releases/vX.Y.Z
 ```
 
-The script checks the manifest signature, the firmware package signature, CRC-32, sizes and
-SHA-256 digests against the PulseShift OTA trust anchor.
+Replace `vX.Y.Z` with the release folder you downloaded, for example
+`releases/v2.6.7`.
 
-Trust anchor: NIST P-256 public key, uncompressed SEC1 point, SHA-256 fingerprint:
+The verification script checks:
 
-```
+- Manifest and firmware signatures
+- Package CRC-32
+- Package size
+- Firmware SHA-256 digest
+
+The OTA trust anchor fingerprint is:
+
+```text
 0b43f147470e9d34a119c92733630784bd6affd862921e1b2f915f8db4fd3da7
 ```
 
-A SHA-256 checksum proves that a file is uncorrupted. It does not prove who published it.
-Authenticity comes from the ECDSA signatures, which the app and the controller verify
-automatically on every update.
+A SHA-256 checksum confirms that a file was not damaged. The digital signatures prove that
+a file was signed by PulseShift.
 
-## Release channels
+## Developer and maintainer guide
 
-Only stable releases are published here today. The app ignores drafts and pre-releases, so
-installing apps keep working unchanged when a beta channel is introduced later.
+This repository is the public distribution repository. Firmware source code and private
+signing keys are not stored here. A firmware version is normally built and signed in the
+private development repository, then published here as release artifacts.
+
+```mermaid
+flowchart TD
+    DEV[Private firmware development]
+    TEST[Test firmware]
+    SIGN[Sign with private OTA key]
+    PACK[Create initial-flash ZIP]
+    SUM[Generate SHA256SUMS.txt]
+    PUB[Publish release folder]
+    CI[GitHub verification workflow]
+    APP[Android app receives stable release]
+
+    DEV --> TEST
+    TEST --> SIGN
+    SIGN --> PACK
+    PACK --> SUM
+    SUM --> PUB
+    PUB --> CI
+    CI -->|Signature and checksum checks pass| APP
+```
+
+### Set up the repository locally
+
+Install Git and Python 3. Then run:
+
+```sh
+git clone https://github.com/iamaritrasaha/PulseShift-OTA.git
+cd PulseShift-OTA
+python -m pip install --upgrade pip
+python -m pip install cryptography
+```
+
+On Windows, use `py` instead of `python` if `python` is not recognized:
+
+```bat
+py -m pip install --upgrade pip
+py -m pip install cryptography
+```
+
+### Verify local files
+
+Verify every release:
+
+```sh
+python tools/verify_release.py .
+```
+
+Verify only one release:
+
+```sh
+python tools/verify_release.py releases/v2.6.7
+```
+
+The command returns an exit status of `0` only when every required check passes.
+
+On Windows:
+
+```bat
+py tools\verify_release.py .
+```
+
+### Change documentation or assets
+
+For README, hardware-guide, diagram, or documentation changes:
+
+1. Create a branch:
+
+   ```sh
+   git switch -c docs/my-change
+   ```
+
+2. Edit the relevant Markdown or file in `assets/`.
+3. Run `git diff --check` and review the diff.
+4. Run the release verifier.
+5. Commit and open a pull request.
+
+Do not place firmware source, private keys, certificates, `.elf` files, or signing credentials
+in this repository.
+
+### What the automated check does
+
+The GitHub Actions workflow [.github/workflows/verify.yml](.github/workflows/verify.yml)
+runs on pushes and pull requests. It:
+
+1. Installs Python 3.12 and `cryptography`.
+2. Runs `python tools/verify_release.py .`.
+3. Rejects source-code and private-key file types that must not be distributed publicly.
+4. Requires all repository releases to pass the configured trust anchor, layout, size,
+   SHA-256, CRC-32, manifest, and firmware signature checks.
+
+For a pull request to pass, all verification steps must succeed before the branch can be
+merged.
+
+## Repository contents
+
+```text
+PulseShift-OTA/
+├── README.md
+├── CHANGELOG.md
+├── HARDWARE-SETUP.md
+├── assets/
+├── releases/
+│   └── vX.Y.Z/
+│       ├── PulseShift.signed.bin
+│       ├── PulseShift-ota.json
+│       ├── PulseShift-ota.json.sig
+│       ├── PulseShift-Initial-Flash.zip
+│       └── SHA256SUMS.txt
+└── tools/
+    └── verify_release.py
+```
+
+The [Releases page](https://github.com/iamaritrasaha/PulseShift-OTA/releases) is the
+authoritative source for firmware updates. The `releases/` folder contains the same public
+release files for direct downloads and auditing.
+
+Draft and pre-release versions are ignored by the Android app.
 
 ## Frequently asked questions
 
-**Why is there no source code here?**
-PulseShift is a proprietary product. This repository exists only to distribute compiled,
-signed firmware updates to customers.
+### Where is the firmware source code?
 
-**Can I inspect the firmware binaries?**
-You can download and inspect them. Compiled binaries remain the copyrighted property of the
-author, and like any compiled binary they can be analyzed by determined parties. The
-signatures guarantee that an update was approved by the publisher and has not been modified,
-not that it is free to reuse.
+PulseShift is proprietary, so this repository does not publish source code or development
+files.
 
-**Can I publish a modified firmware or re-sign an update?**
-No. Only releases signed with the publisher's key are accepted by the app and the controller.
+### Can I analyze or decompile the firmware?
 
-**The app says there is no update.**
-Drafts and pre-releases are invisible to the app by design. A release appears only when a
-stable version newer than the installed firmware is published here.
+The binary is available to download and verify. It remains copyrighted and may not be
+redistributed or reused. Signatures confirm the publisher and data integrity; they do not
+grant permission to modify or republish the firmware.
 
-**The update failed halfway. What happens to my controller?**
-The controller keeps running the previously installed firmware. Partial transfers are
-discarded and can be retried safely.
+### Why does the app say no update is available?
+
+The app ignores draft and pre-release versions. A stable release is shown only if it is newer
+than the firmware currently running on the controller.
+
+### What happens if an update fails?
+
+The controller keeps the previous working firmware. If the new firmware fails its startup
+checks, the bootloader restores the previous application automatically.
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md). Release notes are reproduced verbatim from each release's
-signed manifest, the same text the app displays before an update.
+See [CHANGELOG.md](CHANGELOG.md) for release history. Release notes come from the signed
+release manifest and are also shown in the Android app.
 
 ## Legal
 
-PulseShift, the PulseShift firmware and the PulseShift Android app are proprietary software,
-Copyright (c) 2026 Aritra Saha. All rights reserved. No license is granted by this
-repository to copy, modify, redistribute or reuse the firmware or its metadata, except as
-permitted by law.
+PulseShift, the PulseShift firmware, and the PulseShift Android app are proprietary
+software. Copyright (c) 2026 Aritra Saha. All rights reserved.
+
+No license is granted by this repository to copy, modify, redistribute, or reuse the firmware
+or its metadata, except as permitted by law.
