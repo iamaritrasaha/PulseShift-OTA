@@ -1,79 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="720" height="920" viewBox="0 0 720 920" role="img" aria-labelledby="title desc">
-<title id="title">PulseShift: Gather these parts</title>
-<desc id="desc">Required parts for PulseShift shift light, bench testing, and passive CAN monitoring.</desc>
-<style>
-text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-path,line,rect,circle{stroke-linecap:round;stroke-linejoin:round}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
-</style>
-<rect width="720" height="920" fill="#ffffff"/>
-<text x="28" y="44" font-size="24" fill="#142b3b" font-weight="700" text-anchor="start">PulseShift: Gather these parts</text>
-<text x="28" y="82" font-size="22" fill="#425c6d" font-weight="400" text-anchor="start">Hardware component inventory for demo and CAN capture</text>
-<rect x="28" y="108" width="320" height="172" rx="10" fill="#f8fafc" stroke="#c5d4dd" stroke-width="2"/>
-<rect x="138" y="122" width="100" height="60" rx="4" fill="#244238" stroke="#334155" stroke-width="2"/>
-<rect x="163" y="129" width="50" height="32" rx="2" fill="#b7c4cc" stroke="#334155" stroke-width="2"/>
-<path d="M 130,128 L 138,128" fill="none" stroke="#334155" stroke-width="4"/>
-<path d="M 238,128 L 246,128" fill="none" stroke="#334155" stroke-width="4"/>
-<path d="M 130,136 L 138,136" fill="none" stroke="#334155" stroke-width="4"/>
-<path d="M 238,136 L 246,136" fill="none" stroke="#334155" stroke-width="4"/>
-<path d="M 130,144 L 138,144" fill="none" stroke="#334155" stroke-width="4"/>
-<path d="M 238,144 L 246,144" fill="none" stroke="#334155" stroke-width="4"/>
-<path d="M 130,152 L 138,152" fill="none" stroke="#334155" stroke-width="4"/>
-<path d="M 238,152 L 246,152" fill="none" stroke="#334155" stroke-width="4"/>
-<path d="M 130,160 L 138,160" fill="none" stroke="#334155" stroke-width="4"/>
-<path d="M 238,160 L 246,160" fill="none" stroke="#334155" stroke-width="4"/>
-<path d="M 130,168 L 138,168" fill="none" stroke="#334155" stroke-width="4"/>
-<path d="M 238,168 L 246,168" fill="none" stroke="#334155" stroke-width="4"/>
-<text x="188" y="230" font-size="20" fill="#142b3b" font-weight="700" text-anchor="middle">ESP32 DevKit V1</text>
-<text x="188" y="256" font-size="14" fill="#425c6d" font-weight="400" text-anchor="middle">30-pin board with USB</text>
-<rect x="376" y="108" width="320" height="172" rx="10" fill="#f8fafc" stroke="#c5d4dd" stroke-width="2"/>
-<rect x="402" y="125" width="268" height="53" rx="8" fill="#244238" stroke="#244238" stroke-width="2"/>
-<rect x="414" y="137" width="29" height="29" rx="6" fill="#16a34a" stroke="#9eb7aa" stroke-width="2"/>
-<rect x="457" y="137" width="29" height="29" rx="6" fill="#16a34a" stroke="#9eb7aa" stroke-width="2"/>
-<rect x="500" y="137" width="29" height="29" rx="6" fill="#ca8a04" stroke="#9eb7aa" stroke-width="2"/>
-<rect x="543" y="137" width="29" height="29" rx="6" fill="#ca8a04" stroke="#9eb7aa" stroke-width="2"/>
-<rect x="586" y="137" width="29" height="29" rx="6" fill="#ea580c" stroke="#9eb7aa" stroke-width="2"/>
-<rect x="629" y="137" width="29" height="29" rx="6" fill="#ba2e34" stroke="#9eb7aa" stroke-width="2"/>
-<text x="536" y="230" font-size="20" fill="#142b3b" font-weight="700" text-anchor="middle">6 x WS2812B LEDs</text>
-<text x="536" y="256" font-size="14" fill="#425c6d" font-weight="400" text-anchor="middle">5V • GRB • 800kHz strip</text>
-<rect x="28" y="298" width="320" height="172" rx="10" fill="#f8fafc" stroke="#c5d4dd" stroke-width="2"/>
-<path d="M 145,343 L 160,343" fill="none" stroke="#334155" stroke-width="3"/>
-<rect x="160" y="331" width="54" height="24" rx="3" fill="#fef3c7" stroke="#334155" stroke-width="2"/>
-<path d="M 214,343 L 229,343" fill="none" stroke="#334155" stroke-width="3"/>
-<text x="187" y="325" font-size="16" fill="#142b3b" font-weight="700" text-anchor="middle">330Ω</text>
-<text x="188" y="420" font-size="20" fill="#142b3b" font-weight="700" text-anchor="middle">330-470Ω resistor</text>
-<text x="188" y="446" font-size="14" fill="#425c6d" font-weight="400" text-anchor="middle">Series data resistor for DIN</text>
-<rect x="376" y="298" width="320" height="172" rx="10" fill="#f8fafc" stroke="#c5d4dd" stroke-width="2"/>
-<rect x="506" y="313" width="55" height="50" rx="6" fill="#263647" stroke="#334155" stroke-width="2"/>
-<rect x="541" y="316" width="15" height="44" rx="2" fill="#e6edf3" stroke="#e6edf3" stroke-width="2"/>
-<text x="544" y="345" font-size="17" fill="#142b3b" font-weight="400" text-anchor="start">-</text>
-<path d="M 516,363 L 516,381" fill="none" stroke="#334155" stroke-width="4"/>
-<path d="M 549,363 L 549,374" fill="none" stroke="#334155" stroke-width="4"/>
-<text x="536" y="420" font-size="20" fill="#142b3b" font-weight="700" text-anchor="middle">1000µF 10V capacitor</text>
-<text x="536" y="446" font-size="14" fill="#425c6d" font-weight="400" text-anchor="middle">Bulk cap across LED power</text>
-<rect x="28" y="488" width="320" height="172" rx="10" fill="#f8fafc" stroke="#c5d4dd" stroke-width="2"/>
-<rect x="140" y="504" width="98" height="58" rx="8" fill="#334155" stroke="#334155" stroke-width="2"/>
-<text x="189" y="541" font-size="27" fill="#fff" font-weight="700" text-anchor="middle">5V</text>
-<path d="M 238,533 L 274,533" fill="none" stroke="#ba2e34" stroke-width="4"/>
-<text x="188" y="610" font-size="20" fill="#142b3b" font-weight="700" text-anchor="middle">Regulated 5V supply</text>
-<text x="188" y="636" font-size="14" fill="#425c6d" font-weight="400" text-anchor="middle">At least 1A capacity (or DC-DC)</text>
-<rect x="376" y="488" width="320" height="172" rx="10" fill="#f8fafc" stroke="#c5d4dd" stroke-width="2"/>
-<rect x="486" y="504" width="100" height="58" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2"/>
-<text x="536" y="533" font-size="16" fill="#38bdf8" font-weight="700" text-anchor="middle">CAN</text>
-<text x="536" y="550" font-size="10" fill="#94a3b8" font-weight="400" text-anchor="middle">SN65HVD230</text>
-<text x="536" y="610" font-size="20" fill="#142b3b" font-weight="700" text-anchor="middle">SN65HVD230 module</text>
-<text x="536" y="636" font-size="14" fill="#425c6d" font-weight="400" text-anchor="middle">3.3V CAN transceiver (verify 120Ω)</text>
-<rect x="28" y="678" width="320" height="172" rx="10" fill="#f8fafc" stroke="#c5d4dd" stroke-width="2"/>
-<path d="M 134,716 L 242,716" fill="none" stroke="#0969aa" stroke-width="4"/>
-<path d="M 134,730 L 242,730" fill="none" stroke="#ba2e34" stroke-width="4"/>
-<path d="M 134,744 L 242,744" fill="none" stroke="#334155" stroke-width="4"/>
-<text x="188" y="800" font-size="20" fill="#142b3b" font-weight="700" text-anchor="middle">Secure wires &amp; breadboard</text>
-<text x="188" y="826" font-size="14" fill="#425c6d" font-weight="400" text-anchor="middle">Short data lead + common GND</text>
-<rect x="376" y="678" width="320" height="172" rx="10" fill="#f8fafc" stroke="#c5d4dd" stroke-width="2"/>
-<rect x="504" y="692" width="64" height="72" rx="6" fill="#ea580c" stroke="#334155" stroke-width="2"/>
-<rect x="514" y="702" width="44" height="22" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
-<text x="536" y="718" font-size="12" fill="#142b3b" font-weight="700" text-anchor="middle">0.00</text>
-<circle cx="536" cy="740" r="8" fill="#cbd5e1" stroke="#334155" stroke-width="2"/>
-<text x="536" y="800" font-size="20" fill="#142b3b" font-weight="700" text-anchor="middle">Digital multimeter</text>
-<text x="536" y="826" font-size="14" fill="#425c6d" font-weight="400" text-anchor="middle">Verify voltages and bus resistance</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="620" viewBox="0 0 920 620" role="img" aria-labelledby="title desc">
+  <title id="title">PulseShift Hardware Component Inventory</title>
+  <desc id="desc">Clean inventory of the six hardware components required for a PulseShift installation.</desc>
+  <defs>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .card { fill: #1b1a17; stroke: #35322c; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <rect width="920" height="620" rx="18" fill="#11110f"/>
+  <text x="36" y="48" class="sans" font-size="24" font-weight="700" fill="#f7f4ed">PulseShift — Hardware Components</text>
+  <text x="36" y="74" class="sans" font-size="14" fill="#c2bcb0">Core electronics and safety parts for passive CAN telemetry and shift lighting</text>
+
+  <!-- Card 1: ESP32 -->
+  <rect x="36" y="100" width="272" height="232" rx="14" class="card"/>
+  <rect x="96" y="124" width="152" height="82" rx="10" fill="#24221e" stroke="#48443c" stroke-width="1.5"/>
+  <rect x="132" y="136" width="80" height="46" rx="4" fill="#35322c" stroke="#8d867b" stroke-width="1.2"/>
+  <text x="172" y="164" class="mono" font-size="12" font-weight="700" fill="#f7f4ed" text-anchor="middle">ESP32</text>
+  <text x="172" y="238" class="sans" font-size="16" font-weight="700" fill="#f7f4ed" text-anchor="middle">DOIT ESP32 DevKit V1</text>
+  <text x="172" y="262" class="sans" font-size="12.5" fill="#c2bcb0" text-anchor="middle">30-pin ESP-WROOM-32 (4 MiB)</text>
+  <text x="172" y="284" class="mono" font-size="11.5" fill="#ffba68" text-anchor="middle">TWAI CAN + BLE + Dual-OTA</text>
+
+  <!-- Card 2: SN65HVD230 -->
+  <rect x="324" y="100" width="272" height="232" rx="14" class="card"/>
+  <rect x="392" y="124" width="136" height="82" rx="10" fill="#24221e" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="460" y="160" class="mono" font-size="15" font-weight="700" fill="#2dd4bf" text-anchor="middle">SN65HVD230</text>
+  <text x="460" y="182" class="sans" font-size="11" fill="#c2bcb0" text-anchor="middle">3.3V CAN Transceiver</text>
+  <text x="460" y="238" class="sans" font-size="16" font-weight="700" fill="#f7f4ed" text-anchor="middle">CAN Bus Transceiver</text>
+  <text x="460" y="262" class="sans" font-size="12.5" fill="#c2bcb0" text-anchor="middle">Verify no 120Ω terminator</text>
+  <text x="460" y="284" class="mono" font-size="11.5" fill="#2dd4bf" text-anchor="middle">CTX tied to 3V3 · Rs to GND</text>
+
+  <!-- Card 3: WS2812B -->
+  <rect x="612" y="100" width="272" height="232" rx="14" class="card"/>
+  <rect x="636" y="138" width="224" height="54" rx="10" fill="#141311" stroke="#35322c" stroke-width="1.5"/>
+  <rect x="650" y="151" width="24" height="28" rx="5" fill="#34d399"/>
+  <rect x="684" y="151" width="24" height="28" rx="5" fill="#34d399"/>
+  <rect x="718" y="151" width="24" height="28" rx="5" fill="#fbbf24"/>
+  <rect x="752" y="151" width="24" height="28" rx="5" fill="#fbbf24"/>
+  <rect x="786" y="151" width="24" height="28" rx="5" fill="#f87171"/>
+  <rect x="820" y="151" width="24" height="28" rx="5" fill="#f87171"/>
+  <text x="748" y="238" class="sans" font-size="16" font-weight="700" fill="#f7f4ed" text-anchor="middle">WS2812B LED Strip</text>
+  <text x="748" y="262" class="sans" font-size="12.5" fill="#c2bcb0" text-anchor="middle">6 to 30 even LEDs (5V · GRB)</text>
+  <text x="748" y="284" class="mono" font-size="11.5" fill="#38bdf8" text-anchor="middle">Driven from GPIO27 (RMT)</text>
+
+  <!-- Card 4: 5V Buck + Fuse -->
+  <rect x="36" y="352" width="272" height="232" rx="14" class="card"/>
+  <rect x="96" y="376" width="152" height="82" rx="10" fill="#24221e" stroke="#f87171" stroke-width="1.5"/>
+  <text x="172" y="414" class="mono" font-size="20" font-weight="700" fill="#f87171" text-anchor="middle">12V → 5V</text>
+  <text x="172" y="438" class="sans" font-size="11.5" fill="#c2bcb0" text-anchor="middle">1A Fuse + ≥2A Buck</text>
+  <text x="172" y="490" class="sans" font-size="16" font-weight="700" fill="#f7f4ed" text-anchor="middle">Automotive 5V Supply</text>
+  <text x="172" y="514" class="sans" font-size="12.5" fill="#c2bcb0" text-anchor="middle">Regulated 5.0V (max 5.5V)</text>
+  <text x="172" y="536" class="mono" font-size="11.5" fill="#f87171" text-anchor="middle">Switched ignition +12V feed</text>
+
+  <!-- Card 5: Resistor & Cap -->
+  <rect x="324" y="352" width="272" height="232" rx="14" class="card"/>
+  <rect x="384" y="376" width="152" height="82" rx="10" fill="#24221e" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="460" y="412" class="mono" font-size="16" font-weight="700" fill="#fbbf24" text-anchor="middle">330–470Ω</text>
+  <text x="460" y="438" class="mono" font-size="14" font-weight="700" fill="#f7f4ed" text-anchor="middle">+ 1000µF 10V</text>
+  <text x="460" y="490" class="sans" font-size="16" font-weight="700" fill="#f7f4ed" text-anchor="middle">Signal &amp; Rail Protection</text>
+  <text x="460" y="514" class="sans" font-size="12.5" fill="#c2bcb0" text-anchor="middle">Series DIN resistor + bulk cap</text>
+  <text x="460" y="536" class="mono" font-size="11.5" fill="#fbbf24" text-anchor="middle">Place close to LED strip</text>
+
+  <!-- Card 6: Multimeter -->
+  <rect x="612" y="352" width="272" height="232" rx="14" class="card"/>
+  <rect x="672" y="376" width="152" height="82" rx="10" fill="#24221e" stroke="#34d399" stroke-width="1.5"/>
+  <text x="748" y="416" class="mono" font-size="22" font-weight="700" fill="#34d399" text-anchor="middle">60.0 Ω</text>
+  <text x="748" y="438" class="sans" font-size="11.5" fill="#c2bcb0" text-anchor="middle">5.00 V / Continuity</text>
+  <text x="748" y="490" class="sans" font-size="16" font-weight="700" fill="#f7f4ed" text-anchor="middle">Digital Multimeter</text>
+  <text x="748" y="514" class="sans" font-size="12.5" fill="#c2bcb0" text-anchor="middle">Verify 5V rail, GND continuity,</text>
+  <text x="748" y="536" class="mono" font-size="11.5" fill="#34d399" text-anchor="middle">&amp; absence of 120Ω on tap</text>
 </svg>
