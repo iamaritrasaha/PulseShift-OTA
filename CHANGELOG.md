@@ -2,6 +2,17 @@
 
 Notes below are reproduced verbatim from each release's signed `PulseShift-ota.json` manifest (the same text the Android app displays before installing an update).
 
+## 2.8.0
+
+- **Four-tier Session 2 CAN telemetry**: Added passive in-RAM aggregation (`TelemetryAggregator`) for 2025 Bajaj Pulsar NS125 ABS Session 2 CAN signals with independent per-source timestamps, freshness timeouts (500 ms fast engine, 1,500 ms slow, 2,000 ms reserved, 750 ms liveness), and lock-free seqlock snapshots.
+- **Verified RPM & shift-light isolation preserved**: `RpmCandidateMonitor` (`0x301.b0 * 40`, max 10,200 RPM) remains the single authoritative source for production RPM and shift-light thresholds; experimental Tier 2/3 candidates remain strictly classified as unverified and never drive production shift-light or safety logic.
+- **New BLE telemetry characteristics**:
+  - `fe12d219-3d4f-4b9d-a21c-92782ecb4000` (Fast Telemetry, 20 bytes LE, 40 Hz / 25 ms): verified RPM raw, battery/throttle/ignition/MAP/injector-related raw values, OEM cluster lamps, packed ECU state bits, `0x301`/`0x453`/`0x12B` message-activity mask, and per-source freshness flags.
+  - `fe12d21a-3d4f-4b9d-a21c-92782ecb4000` (Slow Diagnostics, 20 bytes LE, 4 Hz / 250 ms): engine/intake temperatures, fuel rate, O2, fuel trim, IACV, EVAP, closed-loop status, and per-source freshness flags.
+  - Advertises `BLE_FEAT_TIERED_TELEMETRY` (`1 << 27`) in Capabilities (`...d218`).
+- **Backwards compatibility**: All existing BLE service/characteristic UUIDs (`...d211`–`...d218`), `BleRpmPacket` bytes 18–19 (`ExperimentalVoltageProbe`), configuration NVS, OTA, and diagnostic log workflows remain unchanged.
+- **Version**: `PULSESHIFT_FW_VERSION` is now 2.8.0.
+
 ## 2.7.0
 
 - **Standardized physical LED configurations**: The firmware accepts exactly 13 even-numbered strip configurations (6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30 LEDs). Odd counts, below-6 and above-30 values are rejected by `SET_LED_COUNT`, lighting-setup saves, full-configuration saves and `validateConfig`, including staged transactions, so a saved configuration cannot bypass validation.
