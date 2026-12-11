@@ -2,6 +2,12 @@
 
 Notes below are reproduced verbatim from each release's signed `PulseShift-ota.json` manifest (the same text the Android app displays before installing an update).
 
+## 2.9.0
+
+- **Unified BLE Authentication Protocol v3.2**: Added per-device client credentials, challenge-response session authentication, counter-protected HMAC command envelopes, PIN throttling, owner recovery secret support, and authorized device management across the BLE GATT service.
+- **OTA and Version Integrity**: Packed v3 OTA status payloads with active and pending rollback slot metadata, hardened OTA command authorization across v2 and v3 sessions, and added host security/protocol regression suites.
+- **Version**: `PULSESHIFT_FW_VERSION` is now 2.9.0.
+
 ## 2.8.0
 
 - **Four-tier Session 2 CAN telemetry**: Added passive in-RAM aggregation (`TelemetryAggregator`) for 2025 Bajaj Pulsar NS125 ABS Session 2 CAN signals with independent per-source timestamps, freshness timeouts (500 ms fast engine, 1,500 ms slow, 2,000 ms reserved, 750 ms liveness), and lock-free seqlock snapshots.

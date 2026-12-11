@@ -73,7 +73,7 @@ Choose the situation that matches your controller:
 | Already running PulseShift 2.6.2 or newer | [Update through the Android app](#update-from-the-app) |
 | Older than 2.6.2 | [Use the signed recovery package](#recover-an-older-controller) |
 
-**Latest stable release:** [PulseShift v2.8.0](https://github.com/iamaritrasaha/PulseShift-OTA/releases/latest)
+**Latest stable release:** [PulseShift v2.9.0](https://github.com/iamaritrasaha/PulseShift-OTA/releases/latest)
 
 ## Project team
 
